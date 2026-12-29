@@ -79,6 +79,7 @@ enum PlayMode: String, CaseIterable, Identifiable {
 
 @MainActor
 final class AppModel: ObservableObject {
+    static weak var shared: AppModel?
     @Published var tab: AppTab = .home
     @Published var showSettings = false
     @Published var playMode: PlayMode = .cloud
@@ -115,6 +116,7 @@ final class AppModel: ObservableObject {
             UserDefaults.standard.set(monthKey, forKey: "monthPlayKey")
             UserDefaults.standard.set(0, forKey: "monthPlaySeconds")
         }
+        AppModel.shared = self
     }
 
     private static func currentMonthKey() -> String {

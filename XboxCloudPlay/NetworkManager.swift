@@ -21,6 +21,7 @@ final class NetworkManager: ObservableObject {
     @Published var downloadMbps: Double?
     @Published var testing = false
     @Published var testStatus = ""
+    @Published var lastError: String?
     @Published var history: [SpeedSample] {
         didSet {
             if let data = try? JSONEncoder().encode(history) {
@@ -71,6 +72,7 @@ final class NetworkManager: ObservableObject {
     func runFullTest() async {
         guard !testing else { return }
         testing = true
+        lastError = nil
         defer { testing = false }
         testStatus = "Measuring response time to Xbox"
         await measurePing()
@@ -105,6 +107,8 @@ final class NetworkManager: ObservableObject {
         if times.count > 1 {
             let diffs = zip(times.dropFirst(), times).map { abs($0 - $1) }
             jitterMs = diffs.reduce(0, +) / Double(diffs.count)
+        } else {
+            jitterMs = nil
         }
     }
 
@@ -117,12 +121,18 @@ final class NetworkManager: ObservableObject {
         request.timeoutInterval = 60
         let start = Date()
         do {
-            let (data, _) = try await URLSession.shared.data(for: request)
+            let (data, response) = try await URLSession.shared.data(for: request)
+            let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+            guard status == 200, data.count >= bytes * 9 / 10 else {
+                downloadMbps = nil
+                lastError = "Speed test failed: server returned \(status) with \(data.count) bytes."
+                return
+            }
             let seconds = max(Date().timeIntervalSince(start), 0.01)
             downloadMbps = Double(data.count) * 8 / seconds / 1_000_000
         } catch {
             downloadMbps = nil
-            testStatus = "Speed test failed: \(error.localizedDescription)"
+            lastError = "Speed test failed: \(error.localizedDescription)"
         }
     }
 

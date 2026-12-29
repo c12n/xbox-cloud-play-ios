@@ -12,6 +12,7 @@ struct SettingsView: View {
     @AppStorage("controllerNav") private var controllerNav = true
     @State private var confirmClear = false
     @State private var cleared = false
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
@@ -117,6 +118,17 @@ struct SettingsView: View {
                     Link(destination: URL(string: "https://github.com/andreencar/iGreenLight")!) {
                         Label("iGreenLight native client (feature inspiration)", systemImage: "bolt.fill")
                     }
+                    NavigationLink {
+                        ScrollView {
+                            Text(Self.acknowledgements)
+                                .font(.caption.monospaced())
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding()
+                        }
+                        .navigationTitle("Acknowledgements")
+                    } label: {
+                        Label("Acknowledgements and licenses", systemImage: "doc.text.fill")
+                    }
                     Link(destination: URL(string: "https://www.xbox.com/cloud-gaming")!) {
                         Label("About cloud gaming and plans", systemImage: "cloud.fill")
                     }
@@ -129,14 +141,16 @@ struct SettingsView: View {
             .scrollContentBackground(.hidden)
             .background(AppBackground())
             .navigationTitle("Settings")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
             .confirmationDialog("Sign out and clear web data?",
                                 isPresented: $confirmClear, titleVisibility: .visible) {
                 Button("Clear everything", role: .destructive) {
                     Task {
-                        let store = WKWebsiteDataStore.default()
-                        let types = WKWebsiteDataStore.allWebsiteDataTypes()
-                        let records = await store.dataRecords(ofTypes: types)
-                        await store.removeData(ofTypes: types, for: records)
+                        await WebController.shared.clearSignIn()
                         cleared = true
                     }
                 }
@@ -146,6 +160,24 @@ struct SettingsView: View {
             }
         }
     }
+    static let acknowledgements = """
+    Better xCloud userscript v6.7.13 by redphx, bundled unmodified.
+    MIT License. Copyright (c) 2023 redphx, Copyright (c) 2023 Advanced
+    Micro Devices, Inc., Copyright (c) 2020 Phosphor Icons.
+
+    Permission is hereby granted, free of charge, to any person obtaining
+    a copy of this software and associated documentation files, to deal in
+    the Software without restriction, including without limitation the
+    rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, subject to including the above
+    copyright notice and this permission notice in all copies or
+    substantial portions of the Software. The Software is provided "as is",
+    without warranty of any kind.
+
+    Feature inspiration: Better-xCloud-iOS by defa1lt (no code used) and
+    iGreenLight by andreencar, MIT (no code used). Full credits in the
+    repository CREDITS.md.
+    """
 }
 
 /// Plain-text troubleshooting summary, inspired by iGreenLight's

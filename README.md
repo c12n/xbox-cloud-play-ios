@@ -66,7 +66,7 @@ Better xCloud by redphx (MIT) is bundled unmodified; feature inspiration from Be
 ## 🔒 Privacy
 
 - Sign-in happens on Microsoft's own pages in the built-in web view. Passwords are never seen or stored by this app.
-- Favorites, recents, settings and speed history stay on your device. No analytics, no tracking, no third-party servers.
+- Favorites, recents, settings and speed history stay on your device. No analytics and no tracking by this app. Two disclosed exceptions: the speed test downloads about 10 MB from Cloudflare, and the bundled Better xCloud script (on by default, toggle in Settings) contacts GitHub for its own update check, lists and translations.
 - The speed test downloads about 10 MB from Cloudflare's public speed endpoint and measures response time to xbox.com.
 
 ---

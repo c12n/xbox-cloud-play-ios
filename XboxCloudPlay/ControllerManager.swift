@@ -69,6 +69,7 @@ final class ControllerManager: ObservableObject {
     @Published var lastButton: String?
 
     private var observers: [NSObjectProtocol] = []
+    private var hapticEngine: CHHapticEngine?
 
     private init() {
         refresh()
@@ -91,11 +92,18 @@ final class ControllerManager: ObservableObject {
     }
 
     static func brand(of controller: GCController) -> ControllerBrand {
+        switch controller.productCategory {
+        case GCProductCategoryXboxOne: return .xbox
+        case GCProductCategoryDualSense, GCProductCategoryDualShock4: return .playStation
+        // Nintendo pads report the HID category; the name check below catches them.
+        case GCProductCategoryMFi: return .mfi
+        default: break
+        }
         let name = ((controller.vendorName ?? "") + " " + controller.productCategory).lowercased()
+        if name.contains("backbone") || name.contains("kishi") || name.contains("gamesir") { return .mfi }
         if name.contains("xbox") || name.contains("microsoft") { return .xbox }
-        if name.contains("dualsense") || name.contains("dualshock") || name.contains("wireless controller") || name.contains("sony") || name.contains("playstation") { return .playStation }
-        if name.contains("pro controller") || name.contains("joy-con") || name.contains("nintendo") || name.contains("switch") { return .nintendo }
-        if name.contains("backbone") || name.contains("kishi") || name.contains("gamesir") || name.contains("mfi") { return .mfi }
+        if name.contains("dualsense") || name.contains("dualshock") || name.contains("sony") { return .playStation }
+        if name.contains("pro controller") || name.contains("joy-con") || name.contains("nintendo") { return .nintendo }
         return .generic
     }
 
@@ -107,6 +115,7 @@ final class ControllerManager: ObservableObject {
     }
 
     private func update(pad: GCExtendedGamepad, element: GCControllerElement) {
+        guard pad.controller === primary else { return }
         var next = PadState()
         next.buttons = [
             "A": pad.buttonA.isPressed, "B": pad.buttonB.isPressed,
@@ -137,6 +146,7 @@ final class ControllerManager: ObservableObject {
         guard let controller = primary,
               let haptics = controller.haptics,
               let engine = haptics.createEngine(withLocality: .default) else { return }
+        hapticEngine = engine // retained, or playback stops on release
         try? engine.start()
         let pattern = try? CHHapticPattern(events: [
             CHHapticEvent(eventType: .hapticContinuous,

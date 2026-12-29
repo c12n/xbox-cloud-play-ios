@@ -39,6 +39,10 @@ struct NetworkView: View {
                     }
                     .buttonStyle(.borderedProminent).tint(.xboxGreen)
                     .disabled(network.testing || !network.isOnline)
+                    if let error = network.lastError {
+                        Label(error, systemImage: "exclamationmark.triangle.fill")
+                            .font(.callout).foregroundStyle(.orange)
+                    }
                     Text("The download test fetches about 10 MB from Cloudflare's speed endpoint. On cellular that counts against your data plan.")
                         .font(.caption).foregroundStyle(.secondary)
                     if network.history.count > 1 { historyCard }

@@ -11,7 +11,7 @@ struct ContentView: View {
 
     var body: some View {
         Group {
-            if sizeClass == .regular {
+            if UIDevice.current.userInterfaceIdiom == .pad {
                 NavigationSplitView {
                     List(AppTab.allCases, selection: Binding(
                         get: { model.tab },

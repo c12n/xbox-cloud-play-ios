@@ -28,11 +28,16 @@ extension View {
 }
 
 struct AppBackground: View {
+    @Environment(\.colorScheme) private var scheme
     var body: some View {
         ZStack {
             LinearGradient(
-                colors: [Color.deepGreen, Color(red: 0.02, green: 0.16, blue: 0.06),
-                         Color(red: 0.03, green: 0.10, blue: 0.14)],
+                colors: scheme == .dark
+                    ? [Color.deepGreen, Color(red: 0.02, green: 0.16, blue: 0.06),
+                       Color(red: 0.03, green: 0.10, blue: 0.14)]
+                    : [Color(red: 0.92, green: 0.98, blue: 0.93),
+                       Color(red: 0.85, green: 0.96, blue: 0.88),
+                       Color(red: 0.88, green: 0.95, blue: 0.97)],
                 startPoint: .topLeading, endPoint: .bottomTrailing)
             Circle().fill(Color.xboxGreen.opacity(0.35))
                 .frame(width: 360, height: 360).blur(radius: 100)
