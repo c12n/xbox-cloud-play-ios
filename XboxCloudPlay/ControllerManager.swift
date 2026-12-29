@@ -87,8 +87,20 @@ final class ControllerManager: ObservableObject {
 
     func refresh() {
         controllers = GCController.controllers()
-        for controller in controllers { attach(controller) }
+        if testerActive { for controller in controllers { attach(controller) } }
         if controllers.isEmpty { state = PadState(); lastButton = nil }
+    }
+
+    /// Tester handlers republish at input rate, so they only run while
+    /// the Controller tab is on screen, never during gameplay.
+    private var testerActive = false
+    func setTesterActive(_ active: Bool) {
+        testerActive = active
+        for controller in controllers {
+            if active { attach(controller) }
+            else { controller.extendedGamepad?.valueChangedHandler = nil }
+        }
+        if !active { state = PadState() }
     }
 
     static func brand(of controller: GCController) -> ControllerBrand {

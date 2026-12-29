@@ -24,13 +24,15 @@ struct ControllerView: View {
                     }
                     pairingGuides
                     mappingCard
-                    Text("Values shown are after any iOS Settings button remapping. Nintendo ZL and ZR are on/off buttons, not analog triggers, and Switch 2 controllers are not supported by iOS yet. DualSense touchpad, gyro and adaptive triggers work in this tester but do not reach cloud games. iOS supports Xbox Wireless, PlayStation DualShock 4 and DualSense, Nintendo Switch Pro and Joy-Con, and MFi or Backbone-style pads. The stream itself receives input through the Xbox web player; if a pad tests fine here but does nothing in a game, open the Play tab in Safari, which has the fullest gamepad support on iOS.")
+                    Text("Values shown are after any iOS Settings button remapping. Nintendo ZL and ZR are on/off buttons, not analog triggers, and Switch 2 controllers are not supported by iOS yet. DualSense touchpad, gyro and adaptive triggers are not read by this tester and do not reach cloud games. iOS supports Xbox Wireless, PlayStation DualShock 4 and DualSense, Nintendo Switch Pro and Joy-Con, and MFi or Backbone-style pads. The stream itself receives input through the Xbox web player; if a pad tests fine here but does nothing in a game, open the Play tab in Safari, which has the fullest gamepad support on iOS.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 .padding(18)
             }
             .background(AppBackground())
             .navigationTitle("Controller")
+            .onAppear { manager.setTesterActive(true) }
+            .onDisappear { manager.setTesterActive(false) }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -112,7 +114,7 @@ struct ControllerView: View {
                     UIApplication.shared.open(url)
                 }
             } label: {
-                Label("Open Bluetooth settings", systemImage: "antenna.radiowaves.left.and.right")
+                Label("Open iOS Settings to pair", systemImage: "antenna.radiowaves.left.and.right")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent).tint(.xboxGreen)

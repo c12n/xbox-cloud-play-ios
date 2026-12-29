@@ -86,11 +86,13 @@ struct NetworkView: View {
                 Button("Clear", role: .destructive) { network.clearHistory() }
                     .font(.caption)
             }
-            Chart(network.history) { sample in
-                LineMark(x: .value("When", sample.date), y: .value("Mbps", sample.mbps))
-                    .foregroundStyle(Color.xboxBright)
-                AreaMark(x: .value("When", sample.date), y: .value("Mbps", sample.mbps))
-                    .foregroundStyle(Color.xboxGreen.opacity(0.25))
+            Chart {
+                ForEach(network.history) { sample in
+                    LineMark(x: .value("When", sample.date), y: .value("Mbps", sample.mbps))
+                        .foregroundStyle(Color.xboxBright)
+                    AreaMark(x: .value("When", sample.date), y: .value("Mbps", sample.mbps))
+                        .foregroundStyle(Color.xboxGreen.opacity(0.25))
+                }
                 RuleMark(y: .value("Recommended", 20))
                     .foregroundStyle(.orange)
                     .annotation(position: .top, alignment: .leading) {

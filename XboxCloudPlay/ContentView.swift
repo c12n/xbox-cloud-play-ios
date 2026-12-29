@@ -89,6 +89,7 @@ struct ContentView: View {
 }
 
 struct HomeView: View {
+    @AppStorage("gamePassTier") private var gamePassTier = "ultimate"
     @EnvironmentObject private var model: AppModel
     @ObservedObject private var controllers = ControllerManager.shared
     @ObservedObject private var network = NetworkManager.shared
@@ -201,7 +202,7 @@ struct HomeView: View {
     }
 
     private var cloudHours: some View {
-        let tier = UserDefaults.standard.string(forKey: "gamePassTier") ?? "ultimate"
+        let tier = gamePassTier
         let capHours: Double? = tier == "essential" ? 5 : tier == "premium" ? 10 : tier == "ultimate" ? 15 : nil
         let usedHours = Double(model.monthPlaySeconds) / 3600
         return VStack(alignment: .leading, spacing: 8) {
