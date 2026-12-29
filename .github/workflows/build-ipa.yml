@@ -1,0 +1,68 @@
+name: Build IPA
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'XboxCloudPlay/**'
+      - 'XboxCloudPlay.xcodeproj/**'
+      - '.github/workflows/build-ipa.yml'
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build unsigned IPA
+    runs-on: macos-26
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build (no code signing)
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project XboxCloudPlay.xcodeproj \
+            -target XboxCloudPlay \
+            -configuration Release \
+            -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            SYMROOT="$RUNNER_TEMP/build" \
+            OBJROOT="$RUNNER_TEMP/build-intermediates" \
+            build
+
+      - name: Verify app bundle
+        run: |
+          set -euo pipefail
+          APP_PATH="$RUNNER_TEMP/build/Release-iphoneos/XboxCloudPlay.app"
+          test -d "$APP_PATH"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PATH/Info.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Info.plist")" = "com.c12n.xboxcloudplay"
+
+      - name: Package IPA
+        run: |
+          set -euo pipefail
+          APP_PATH="$RUNNER_TEMP/build/Release-iphoneos/XboxCloudPlay.app"
+          mkdir -p Payload build-artifacts
+          cp -R "$APP_PATH" Payload/
+          zip -qry "build-artifacts/XboxCloudPlay.ipa" Payload
+          ls -lh build-artifacts/XboxCloudPlay.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: XboxCloudPlay-IPA
+          path: build-artifacts/XboxCloudPlay.ipa
+          if-no-files-found: error

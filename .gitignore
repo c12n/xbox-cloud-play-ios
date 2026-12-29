@@ -1,0 +1,6 @@
+.DS_Store
+DerivedData/
+Payload/
+release/
+*.ipa
+icon-src/
